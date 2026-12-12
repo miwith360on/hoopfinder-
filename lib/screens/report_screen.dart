@@ -99,13 +99,16 @@ class _ReportScreenState extends State<ReportScreen> {
                   Text(court.name,
                       style: const TextStyle(color: HF.muted, fontSize: 12.5)),
                   const HFSection('What\'s going on?'),
-                  GridView.count(
-                    crossAxisCount: 2,
+                  GridView(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      mainAxisExtent: 76,
+                    ),
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    childAspectRatio: 2.6,
                     children: [
                       for (final i in ReportIssue.all)
                         GestureDetector(
@@ -118,10 +121,14 @@ class _ReportScreenState extends State<ReportScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(i.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                         color: HF.ink,
                                         fontWeight: FontWeight.w700)),
                                 Text(i.hint,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                         color: HF.muted, fontSize: 12)),
                               ],

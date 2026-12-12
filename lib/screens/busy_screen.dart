@@ -110,9 +110,14 @@ class _BusyBodyState extends State<_BusyBody> {
             ),
             child: Row(children: [
               Text(day, style: const TextStyle(color: HF.ink, fontSize: 13)),
-              const Spacer(),
-              const Text('Not enough check-ins yet',
-                  style: TextStyle(color: HF.muted, fontSize: 13)),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text('Not enough check-ins yet',
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: HF.muted, fontSize: 13)),
+              ),
             ]),
           ),
         const HFSection('Best months to play here'),
