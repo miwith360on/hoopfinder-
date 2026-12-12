@@ -28,6 +28,7 @@ class Court {
     this.openingHours,
     this.address,
     this.hasRealName = true,
+    this.courtCount = 1,
   });
 
   /// Unique key across both sources: `user:<id>` or `osm:<type>/<id>`.
@@ -57,6 +58,9 @@ class Court {
   /// False when OpenStreetMap has no name and we made up a generic one.
   final bool hasRealName;
 
+  /// How many mapped courts or single hoops were joined into this one pin.
+  final int courtCount;
+
   bool get isUserAdded => source == CourtSource.user;
 
   String get typeLabel => isIndoor ? 'Indoor' : 'Outdoor';
@@ -64,7 +68,11 @@ class Court {
   /// "Outdoor · 4 hoops · Lights" style summary.
   String get summary {
     final parts = <String>[typeLabel];
-    if (hoops != null) parts.add('$hoops ${hoops == 1 ? 'hoop' : 'hoops'}');
+    if (hoops != null) {
+      parts.add('$hoops ${hoops == 1 ? 'hoop' : 'hoops'}');
+    } else if (courtCount > 1) {
+      parts.add('$courtCount courts');
+    }
     if (hasLights == true) parts.add('Lights');
     if (access == 'private') parts.add('Private');
     if (access == 'customers' || access == 'members') parts.add('Members');
@@ -96,7 +104,8 @@ class Court {
 
   /// Builds a court from one Overpass element (node, way or relation
   /// queried with `out center tags`). Returns null when it has no position.
-  static Court? fromOverpassElement(Map<String, dynamic> e) {
+  static Court? fromOverpassElement(Map<String, dynamic> e,
+      {bool forceIndoor = false}) {
     final type = e['type'];
     final osmId = e['id'];
     double? lat;
@@ -110,6 +119,16 @@ class Court {
         lat = (c['lat'] as num).toDouble();
         lon = (c['lon'] as num).toDouble();
       }
+    } else if (e['bounds'] is Map) {
+      // `out bb` gives ways and relations a bounding box: use its middle.
+      final b = e['bounds'] as Map;
+      if (b['minlat'] is num &&
+          b['maxlat'] is num &&
+          b['minlon'] is num &&
+          b['maxlon'] is num) {
+        lat = ((b['minlat'] as num) + (b['maxlat'] as num)) / 2;
+        lon = ((b['minlon'] as num) + (b['maxlon'] as num)) / 2;
+      }
     }
     if (type == null || osmId == null || lat == null || lon == null) {
       return null;
@@ -122,7 +141,8 @@ class Court {
 
     final leisure = tags['leisure'];
     final building = tags['building'];
-    final isIndoor = leisure == 'sports_centre' ||
+    final isIndoor = forceIndoor ||
+        leisure == 'sports_centre' ||
         leisure == 'sports_hall' ||
         tags['indoor'] == 'yes' ||
         tags['covered'] == 'yes' ||
@@ -180,6 +200,7 @@ class Court {
         'openingHours': openingHours,
         'address': address,
         'hasRealName': hasRealName,
+        'courtCount': courtCount,
       };
 
   factory Court.fromCacheJson(Map<String, dynamic> j) => Court(
@@ -203,6 +224,38 @@ class Court {
         openingHours: j['openingHours'] as String?,
         address: j['address'] as String?,
         hasRealName: j['hasRealName'] != false,
+        courtCount: (j['courtCount'] as num?)?.toInt() ?? 1,
+      );
+
+  /// A copy with a few fields changed.
+  Court copyWith({
+    String? name,
+    bool? hasRealName,
+    LatLng? location,
+    int? hoops,
+    bool? hasLights,
+    String? surface,
+    int? courtCount,
+  }) =>
+      Court(
+        id: id,
+        source: source,
+        name: name ?? this.name,
+        location: location ?? this.location,
+        isIndoor: isIndoor,
+        dbId: dbId,
+        description: description,
+        isBusy: isBusy,
+        hasLights: hasLights ?? this.hasLights,
+        hasRestrooms: hasRestrooms,
+        hasWaterFountain: hasWaterFountain,
+        hoops: hoops ?? this.hoops,
+        surface: surface ?? this.surface,
+        access: access,
+        openingHours: openingHours,
+        address: address,
+        hasRealName: hasRealName ?? this.hasRealName,
+        courtCount: courtCount ?? this.courtCount,
       );
 }
 
