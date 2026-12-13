@@ -1,5 +1,5 @@
 name: hoopfinder
-description: "A new Flutter project."
+description: "Find indoor and outdoor basketball courts anywhere."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -36,6 +36,8 @@ dependencies:
   latlong2: ^0.9.0
   shared_preferences: ^2.2.2
   url_launcher: ^6.2.5
+  http: ^1.2.2
+  geolocator: ^13.0.0
   cupertino_icons: ^1.0.8
 
 dev_dependencies:
